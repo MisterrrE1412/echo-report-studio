@@ -1,5 +1,49 @@
 # Changelog
 
+## v45 — 2026-12-21 · Study plan → measurement guide · wider QC
+
+### Study plan leads to the measurements
+- When a study guide is chosen, a guide dock opens and jumps to the first measurement field. Each step shows the image/view, the Doppler mode, how to obtain it, and an orientation sketch.
+- The guide covers every protocol, and each acquisition step is mapped to its exact field ids (`STEP_FIELDS`). Per-field image and how-to text (`G`) is bilingual; the existing field teaching notes are used when no specific text exists.
+- Fields in the plan carry a "📋 Plan" badge. Focusing one shows an inline image + how-to card.
+- When a step's fields are all filled, the checklist status becomes "Acquired / reviewed" and the guide moves to the next pending step. Auto-advance can be switched off and the setting is remembered on the device.
+- Gates are explained in the guide:
+  - A valve lesion must be marked "Present" (the guide offers a button).
+  - Diastolic numbers open only after the study population and the matching criterion are chosen.
+- Restoring a draft shows the guide minimised and does not jump.
+
+### QC (engine: `checkRanges`, `checkConsistency`, `checkStenosisGrade`)
+1. **A1 plausible ranges** (`RANGES`, base units): a value outside the range blocks export and suggests ×10 / ×100 / ÷10 / ÷100 when that falls in range. Typical cases are TR 2.8 in cm/s, IVSd 11 cm and AV Vmax 140 m/s.
+2. **A2 LVOT diameter** outside 1.6–2.6 cm gives a warning (non-blocking).
+3. **A3 gradients**:
+   - Mean ≥ peak blocks export.
+   - A mean/peak ratio below 0.35 or above 0.8 gives a warning.
+   - PV peak gradient vs 4 × Vmax² blocks when the difference is more than 20%.
+4. **A4 regurgitation** (MR/AR/TR):
+   - RVol vs EROA × VTI differing by more than 25% gives a warning.
+   - EROA vs 2πr² × Va / Vmax differing by more than 25% gives a warning.
+   - A selected grade of moderate-to-severe or severe when every quantitative parameter is in the mild range blocks export.
+   - A selected grade of mild-to-moderate or lower when every quantitative parameter is in the severe range blocks export.
+   - ASE 2017 cut-offs; AR PHT is inverted.
+5. **A5 right heart**:
+   - TR gradient vs 4 × V² differing by more than 20% blocks export.
+   - TR entered with "No measurable TR" selected blocks export.
+   - RAP outside the IVC-derived range (≤2.1 cm and >50% collapse → 0–5; >2.1 cm and ≤50% → 10–20; otherwise 5–10) gives a warning.
+   - PASP differing from TR gradient + RAP by more than 10 mmHg gives a warning.
+6. **Manual AS/MS grade** two or more grades away from the engine grade blocks export. This is skipped when inputs are inconsistent or the AS is discordant (DVI ≤0.25).
+7. **Levels**:
+   - block: red; export is gated.
+   - warn: amber; export is not gated.
+   - info: grey.
+8. **UI**:
+   - Affected fields are outlined.
+   - Section tabs and valve tabs show a ⚠ count.
+   - "Go to field" opens the right valve or section.
+   - All messages are available in BM and EN.
+
+### Tests
+- 8 new tests cover A1–A5, manual grade conflicts and the Malay messages. Total: 42.
+
 ## v44 — 2026-12-21 · Rule engine refactor (AS / MS grading, QC check before export)
 
 The grading rules now live in a pure engine, `rules/echo-rules.js`. It has no DOM access and is inlined into `index.html` between `ECHO-RULES:BEGIN` and `ECHO-RULES:END`. The UI adapter (the v44 module in `index.html`) only reads fields and shows results.

@@ -159,3 +159,54 @@ test('mixed AS + MS note', () => {
   assert.match(R.mixedNote({ asPresent: true, msPresent: true }), /Gradients may be underestimated|gradients may be underestimated/);
   assert.equal(R.mixedNote({ asPresent: true, msPresent: false }), '');
 });
+
+/* ---------- v45: plausibility and consistency (A1–A5) ---------- */
+test('A1 ranges: unit slips are blocked with a suggested value; plausible values pass', () => {
+  const w = R.checkRanges({ tr: 2.8, avstenvmax: 140, ivsd: 11, maxwall: 1.8, ef: 55, tapse: 2.1 });
+  const ids = w.map(x => x.id).sort();
+  assert.deepEqual(ids, ['range-avstenvmax', 'range-ivsd', 'range-maxwall', 'range-tr']);
+  assert.match(w.find(x => x.id === 'range-tr').msg, /did you mean 280 cm\/s/);
+  assert.ok(w.every(x => x.level === 'block' && x.ms && x.msg));
+});
+test('A2 LVOT diameter outside 1.6–2.6 cm warns (not blocks)', () => {
+  const w = R.checkConsistency({ calcLvotD: 2.9 });
+  assert.equal(w[0].id, 'lvot-d'); assert.equal(w[0].level, 'warn');
+  assert.equal(R.checkConsistency({ calcLvotD: 2.1 }).length, 0);
+});
+test('A3 mean ≥ peak gradient is blocked; odd ratio warns', () => {
+  assert.equal(R.checkConsistency({ avstenpeak: 30, avstenmean: 35 })[0].id, 'avsten-mean-peak');
+  assert.equal(R.checkConsistency({ avstenpeak: 64, avstenmean: 15 })[0].id, 'avsten-mean-ratio');
+  assert.equal(R.checkConsistency({ avstenpeak: 64, avstenmean: 38 }).length, 0);
+});
+test('A4 RVol vs EROA × VTI and EROA vs PISA', () => {
+  const w = R.checkConsistency({ mvregeroa: 0.4, mvregrvol: 30, calcMrVti: 150 });
+  assert.ok(w.some(x => x.id === 'mvreg-rvol'));
+  assert.equal(R.checkConsistency({ mvregeroa: 0.4, mvregrvol: 60, calcMrVti: 150 }).length, 0);
+  const p = R.checkConsistency({ mvregeroa: 0.8, calcMrPisaR: 0.8, calcMrVa: 40, calcMrVmax: 5 });
+  assert.ok(p.some(x => x.id === 'mvreg-pisa'));
+});
+test('A4 manual regurgitation grade at the opposite end of quantitative parameters is blocked', () => {
+  const sev = R.checkConsistency({ mvregState: 'present', mvregSeverity: 'Severe', mvregeroa: 0.1, mvregvc: 0.2 });
+  assert.ok(sev.some(x => x.id === 'mvreg-grade' && x.level === 'block'));
+  const mild = R.checkConsistency({ avregState: 'present', avregSeverity: 'Mild', avregvc: 0.7, avregpht: 180 });
+  assert.ok(mild.some(x => x.id === 'avreg-grade'));
+  assert.equal(R.checkConsistency({ mvregState: 'present', mvregSeverity: 'Moderate', mvregeroa: 0.1 }).length, 0);
+  assert.equal(R.checkConsistency({ mvregState: 'present', mvregSeverity: 'Severe', mvregeroa: 0.1, mvregvc: 0.8 }).length, 0, 'mixed parameters are not blocked');
+});
+test('A5 TR gradient vs velocity, TR with "no measurable TR", RAP vs IVC, PASP vs TR + RAP', () => {
+  assert.ok(R.checkConsistency({ tr: 300, trGradient: 20 }).some(x => x.id === 'tr-grad'));
+  assert.ok(R.checkConsistency({ tr: 300, notr: 'No measurable TR jet' }).some(x => x.id === 'tr-none'));
+  assert.ok(R.checkConsistency({ rap: 3, ivc: 2.5, collapse: 'le', ivcmode: 'Spontaneously breathing' }).some(x => x.id === 'rap-ivc'));
+  assert.equal(R.checkConsistency({ rap: 15, ivc: 2.5, collapse: 'le', ivcmode: 'Spontaneously breathing' }).length, 0);
+  assert.ok(R.checkConsistency({ paspDirect: 60, tr: 300, rap: 3 }).some(x => x.id === 'pasp'));
+  assert.equal(R.checkConsistency({ paspDirect: 39, tr: 300, rap: 3 }).length, 0);
+});
+test('manual stenosis grade ≥2 grades from the measurements is blocked', () => {
+  assert.equal(R.checkStenosisGrade('Severe', 'Mild', 'avsten', 'Aortic stenosis', 'Aortic stenosis').length, 1);
+  assert.equal(R.checkStenosisGrade('Moderate', 'Mild', 'avsten', 'AS', 'AS').length, 0);
+  assert.equal(R.checkStenosisGrade('Moderate', null, 'avsten', 'AS', 'AS').length, 1);
+});
+test('all AS warnings carry a Malay message', () => {
+  const w = R.checkAS({ asPresent: true, asSeverity: 'Mild', vmax: 1.4, peak: 21 });
+  assert.ok(w.length && w.every(x => typeof x.ms === 'string' && x.ms.length > 10));
+});
