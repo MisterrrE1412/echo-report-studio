@@ -1,5 +1,8 @@
 # Changelog
 
+## v46 — 2026-12-22 · Amyloid IWT score only when suspected
+- The IWT score sentence for LV wall ≥12 mm goes into the report only when IWT ≥8 or at least one amyloid red flag is present. Otherwise it is shown only in the LV live panel (`assess().P`), marked as not included in the report.
+
 ## v45 — 2026-12-21 · Study plan → measurement guide · wider QC
 
 ### Study plan leads to the measurements
