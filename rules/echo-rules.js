@@ -115,6 +115,7 @@
   }
   /* A5. TR gradient, RAP vs IVC, PASP vs TR + RAP, TR entered with "no measurable TR" */
   if(pos(d.tr)&&pos(d.trGradient)){const e=4*(d.tr/100)**2,df=Math.abs(d.trGradient-e)/e;if(df>0.2)w.push(W('tr-grad','block','trGradient','TR gradient '+f(d.trGradient,0)+' mmHg does not match 4 × TR Vmax² ('+f(e,0)+' mmHg from '+f(d.tr/100,2)+' m/s).','TR gradient '+f(d.trGradient,0)+' mmHg tidak sepadan dengan 4 × TR Vmax² ('+f(e,0)+' mmHg daripada '+f(d.tr/100,2)+' m/s).',['trGradient','tr']));}
+  if(pos(d.tr)&&d.tr>=100&&d.tr<180)w.push(W('tr-low','warn','tr','TR Vmax '+f(d.tr/100,2)+' m/s is unusually low — check that the CW envelope is complete and aligned (try RV-focused A4C, RV inflow, PSAX, subcostal). An incomplete TR signal underestimates RVSP; if no full envelope, consider reporting PASP as not estimable.','TR Vmax '+f(d.tr/100,2)+' m/s luar biasa rendah — pastikan envelope CW lengkap dan sejajar (cuba A4C fokus RV, RV inflow, PSAX, subcostal). Isyarat TR tidak lengkap akan menganggar RVSP terlalu rendah; jika tiada envelope penuh, pertimbangkan PASP tidak dapat dianggar.',['tr']));
   if((pos(d.tr)||pos(d.trGradient))&&/^No measurable|^Inadequate/.test(d.notr||''))w.push(W('tr-none','block','notr','TR velocity is entered but “'+d.notr+'” is selected.','TR velocity diisi tetapi “'+d.notr+'” dipilih.',['notr','tr']));
   if(ok(d.rap)&&pos(d.ivc)&&(d.collapse==='gt'||d.collapse==='le')&&d.ivcmode!=='Mechanical ventilation / unsuitable'){
    const exp=d.ivc<=2.1&&d.collapse==='gt'?[0,5,3]:d.ivc>2.1&&d.collapse==='le'?[10,20,15]:[5,10,8];

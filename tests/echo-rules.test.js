@@ -210,3 +210,9 @@ test('all AS warnings carry a Malay message', () => {
   const w = R.checkAS({ asPresent: true, asSeverity: 'Mild', vmax: 1.4, peak: 21 });
   assert.ok(w.length && w.every(x => typeof x.ms === 'string' && x.ms.length > 10));
 });
+
+test('A5 low TR velocity (<1.8 m/s) warns to re-check the envelope', () => {
+  const w = R.checkConsistency({ tr: 140 });
+  assert.equal(w.length, 1); assert.equal(w[0].id, 'tr-low'); assert.equal(w[0].level, 'warn');
+  assert.equal(R.checkConsistency({ tr: 250 }).length, 0);
+});
