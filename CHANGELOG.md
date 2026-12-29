@@ -1,5 +1,10 @@
 # Changelog
 
+## v47 — 2026-12-29 · Tidier valve cards
+- Layout only, no change to report logic. The role tag moves into the card header, and the Normal valve button and Visualization share one toolbar.
+- Lesion blocks use an auto-fit 2-column grid that becomes 1 column when a lesion detail is open.
+- The optional panels (Appearance, Prosthetic, Free text) are grouped into `.valve-more`.
+
 ## v46 — 2026-12-22 · Amyloid IWT score only when suspected
 - The IWT score sentence for LV wall ≥12 mm goes into the report only when IWT ≥8 or at least one amyloid red flag is present. Otherwise it is shown only in the LV live panel (`assess().P`), marked as not included in the report.
 - LVEF wording: when LVEF is ≥50% but below the ASE 2015 sex-specific normal (≥54% women, ≥52% men), the "mildly reduced" grade is kept and the reference is stated (`efGreyNote`).
