@@ -1,5 +1,10 @@
 # Changelog
 
+## v48 — 2026-12-29 · Joy theme (screen only)
+- Theme layer `<style id="joy-theme">` (source: Joy dashboards style) inside `@media screen`. It sets neutrals, a single teal accent (900/600/100/50), radii 20/12, soft shadows on light cards only, a flat deep Generate button, and Newsreader for titles with Inter for everything else (self-hosted in `fonts/`, OFL, and precached by sw.js).
+- No markup or logic changes; print/PDF are unaffected.
+- Fixed the missing Patient/Echo card icons: `nth-of-type` was miscounted after the planner became a `<section>`.
+
 ## v47 — 2026-12-29 · Tidier valve cards
 - Layout only, no change to report logic. The role tag moves into the card header, and the Normal valve button and Visualization share one toolbar.
 - Lesion blocks use an auto-fit 2-column grid that becomes 1 column when a lesion detail is open.

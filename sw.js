@@ -1,6 +1,6 @@
 /* Echo Report Studio service worker: works offline, updates in the background. */
-const CACHE='ers-v47';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='ers-v48';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./fonts/inter-latin.woff2','./fonts/newsreader-latin.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
