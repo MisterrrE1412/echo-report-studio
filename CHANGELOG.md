@@ -1,5 +1,8 @@
 # Changelog
 
+## v49 — 2026-12-31 · Smaller section titles
+- Findings section summaries and valve card titles: 24px → 19px serif, row padding 22/28 → 16/24px.
+
 ## v48 — 2026-12-29 · Joy theme (screen only)
 - Theme layer `<style id="joy-theme">` (source: Joy dashboards style) inside `@media screen`. It sets neutrals, a single teal accent (900/600/100/50), radii 20/12, soft shadows on light cards only, a flat deep Generate button, and Newsreader for titles with Inter for everything else (self-hosted in `fonts/`, OFL, and precached by sw.js).
 - No markup or logic changes; print/PDF are unaffected.
